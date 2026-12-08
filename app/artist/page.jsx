@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { MotionWrapper } from '@/components/common/MotionWrapper';
 import FaqAccordion from '@/components/support/FaqAccordion';
-import ArtistApplyForm from '@/components/artist/ArtistApplyForm';
+import { getBetaAppSpotUrl } from '@/lib/siteUrl';
 import ArtistStudio from '@/components/artist/ArtistStudio';
 import { artistFaqCategories } from '@/lib/artist/faq';
 
@@ -81,7 +81,7 @@ const BETA_TIMELINE = [
   {
     step: '01',
     title: '신청',
-    desc: '아래 폼으로 신청해요. 선별 없이 모두 참여할 수 있어요',
+    desc: '웹앱에서 카카오로 로그인해 신청해요. 선별 없이 모두 참여할 수 있어요',
   },
   {
     step: '02',
@@ -201,8 +201,8 @@ export default function ArtistPage() {
               <span className="mm-badge mm-badge--red">SS등급 우선 배정</span>
             </div>
             <div className="mm-hero__cta">
-              <a href="#apply" className="mm-btn mm-btn--red">
-                베타 작가로 신청하기
+              <a href={getBetaAppSpotUrl()} className="mm-btn mm-btn--red">
+                작가로 체험해보기
               </a>
               <a href="#how" className="mm-btn">
                 어떻게 함께하나요
@@ -419,11 +419,13 @@ export default function ArtistPage() {
         <div className="mm-wrap">
           <div className="mm-sec-head mm-sec-head--center">
             <p className="mm-hand">베타 작가 모집</p>
-            <h2 className="mm-sec-title">베타 작가로 신청하기</h2>
-            <p className="mm-sec-lead">포트폴리오와 캐릭터 소개를 남겨주세요. 10월 말 베타 안내를 이메일로 보내드려요.</p>
+            <h2 className="mm-sec-title">작가로 체험해보기</h2>
+            <p className="mm-sec-lead">카카오로 로그인하면 웹앱에서 바로 작가 신청서를 쓰고 스팟 관리 화면을 미리 체험할 수 있어요.</p>
           </div>
-          <div className="mm-form-card">
-            <ArtistApplyForm />
+          <div className="mm-hero__cta" style={{ justifyContent: 'center' }}>
+            <a href={getBetaAppSpotUrl()} className="mm-btn mm-btn--red">
+              작가로 체험해보기
+            </a>
           </div>
         </div>
       </section>
