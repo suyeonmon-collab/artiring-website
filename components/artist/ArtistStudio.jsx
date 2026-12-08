@@ -1,3 +1,5 @@
+import { getBetaAppSpotUrl } from '@/lib/siteUrl';
+
 export default function ArtistStudio() {
   return (
     <section className="mm-artists" id="artists" aria-labelledby="ar-title">
@@ -13,7 +15,7 @@ export default function ArtistStudio() {
             <div className="mm-term" role="listitem"><b>100%</b><span>저작권은 작가님께</span></div>
             <div className="mm-term" role="listitem"><b>비독점</b><span>다른 곳 활동 자유</span></div>
           </div>
-          <a className="mm-btn mm-btn--red" href="#apply">베타 작가로 신청하기</a>
+          <a className="mm-btn mm-btn--red" href={getBetaAppSpotUrl()}>작가로 체험해보기</a>
         </div>
 
         <div className="mm-studio mm-reveal" aria-label="작가용 화면 예시">
