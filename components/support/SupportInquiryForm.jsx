@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import TurnstileWidget from '@/components/support/TurnstileWidget';
+import {
+  ALLOWED_ATTACHMENT_MIME,
+  MAX_ATTACHMENT_BYTES,
+  SUPPORT_UPLOAD_ACTION,
+  uploadSupportAttachment,
+} from '@/lib/support/attachment';
 import {
   DETAIL_OPTIONS,
   INQUIRY_TYPES,
@@ -8,9 +15,8 @@ import {
 } from '@/lib/support/inquiry';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_SCREENSHOTS = 3;
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAEcT6cFbKHI0OORl';
 
 function Toast({ message, type, onClose }) {
   useEffect(() => {
@@ -44,7 +50,9 @@ const emptyForm = {
 export default function SupportInquiryForm() {
   const [inquiryType, setInquiryType] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
-  const [screenshots, setScreenshots] = useState([]);
+  const [attachment, setAttachment] = useState(null);
+  const [website, setWebsite] = useState('');
+  const turnstileRef = useRef(null);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState(null);
@@ -73,7 +81,6 @@ export default function SupportInquiryForm() {
       artistOrCharacterName: '',
       organization: '',
     }));
-    setScreenshots([]);
     setErrors({});
   };
 
@@ -106,33 +113,20 @@ export default function SupportInquiryForm() {
     return Object.keys(next).length === 0;
   };
 
-  const handleScreenshotChange = (e) => {
-    const files = Array.from(e.target.files || []);
+  const handleAttachmentChange = (e) => {
+    const file = (e.target.files || [])[0];
     e.target.value = '';
+    if (!file) return;
 
-    if (!files.length) return;
-
-    const next = [...screenshots];
-    for (const file of files) {
-      if (next.length >= MAX_SCREENSHOTS) {
-        showToast('스크린샷은 최대 3장까지 첨부할 수 있어요.', 'error');
-        break;
-      }
-      if (!ALLOWED_MIME.has(file.type)) {
-        showToast('이미지만 첨부할 수 있어요. (jpg, png, webp, gif)', 'error');
-        continue;
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        showToast('스크린샷은 장당 2MB 이하로 첨부해주세요.', 'error');
-        continue;
-      }
-      next.push(file);
+    if (!ALLOWED_ATTACHMENT_MIME.has(file.type)) {
+      showToast('이미지만 첨부할 수 있어요. (jpg, png, webp, gif)', 'error');
+      return;
     }
-    setScreenshots(next);
-  };
-
-  const removeScreenshot = (index) => {
-    setScreenshots((prev) => prev.filter((_, i) => i !== index));
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      showToast('첨부 이미지는 2MB 이하로 올려 주세요.', 'error');
+      return;
+    }
+    setAttachment(file);
   };
 
   const handleSubmit = async (e) => {
@@ -145,27 +139,37 @@ export default function SupportInquiryForm() {
     setIsSubmitting(true);
 
     try {
-      const body = new FormData();
-      body.append('type', inquiryType);
-      body.append('detailType', formData.detailType);
-      body.append('name', formData.name.trim());
-      body.append('email', formData.email.trim());
-      body.append('title', formData.title.trim());
-      body.append('body', formData.body.trim());
-      body.append('screenName', formData.screenName.trim());
-      body.append('artistOrCharacterName', formData.artistOrCharacterName.trim());
-      body.append('organization', formData.organization.trim());
-      body.append('agreedPrivacy', 'true');
+      let attachmentPath = '';
+      if (attachment) {
+        const uploadToken = await turnstileRef.current?.take();
+        attachmentPath = await uploadSupportAttachment(attachment, uploadToken);
+      }
 
-      if (inquiryType === 'user') {
-        screenshots.forEach((file) => body.append('screenshots', file));
+      const turnstileToken = await turnstileRef.current?.take();
+      if (!turnstileToken) {
+        throw new Error('스팸 방지 확인이 끝나지 않았어요. 잠시 후 다시 시도해 주세요.');
       }
 
       const response = await fetch('/api/support-inquiry', {
         method: 'POST',
-        body,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: inquiryType,
+          detailType: formData.detailType,
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          title: formData.title.trim(),
+          body: formData.body.trim(),
+          screenName: formData.screenName.trim(),
+          artistOrCharacterName: formData.artistOrCharacterName.trim(),
+          organization: formData.organization.trim(),
+          agreedPrivacy: true,
+          attachmentPath,
+          turnstileToken,
+          website,
+        }),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.error || '문의 접수에 실패했어요.');
@@ -194,7 +198,7 @@ export default function SupportInquiryForm() {
             문의가 접수됐어요
           </h3>
           <p className="mt-3 text-[var(--color-gray-700)] leading-relaxed">
-            [영업일 기준 며칠] 안에 답변드립니다.
+            확인 후 입력하신 이메일로 답변드립니다.
           </p>
         </div>
       </>
@@ -217,7 +221,7 @@ export default function SupportInquiryForm() {
         <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      <form onSubmit={handleSubmit} className="relative space-y-5" noValidate>
         <fieldset>
           <legend className="block text-sm font-semibold text-[var(--color-gray-900)] mb-3">
             문의 유형 <span className="text-[var(--color-primary)]">*</span>
@@ -276,6 +280,7 @@ export default function SupportInquiryForm() {
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, detailType: e.target.value }))
                 }
+                aria-invalid={!!errors.detailType}
                 className={inputClass(!!errors.detailType)}
               >
                 <option value="">선택해주세요</option>
@@ -316,45 +321,6 @@ export default function SupportInquiryForm() {
                     className={inputClass(false)}
                     placeholder="어느 화면에서 발생했는지 적어주세요"
                   />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="inquiry-screenshots"
-                    className="block text-sm font-semibold text-[var(--color-gray-900)] mb-2"
-                  >
-                    스크린샷 첨부{' '}
-                    <span className="text-[var(--color-gray-500)] font-normal">
-                      (선택, 최대 3장)
-                    </span>
-                  </label>
-                  <input
-                    type="file"
-                    id="inquiry-screenshots"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    multiple
-                    onChange={handleScreenshotChange}
-                    className="block w-full text-sm text-[var(--color-gray-700)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary-light)] file:text-[var(--color-primary)] hover:file:opacity-90"
-                  />
-                  {screenshots.length > 0 && (
-                    <ul className="mt-3 space-y-2">
-                      {screenshots.map((file, index) => (
-                        <li
-                          key={`${file.name}-${index}`}
-                          className="flex items-center justify-between gap-3 text-sm text-[var(--color-gray-700)] bg-[var(--color-gray-100)] rounded-lg px-3 py-2"
-                        >
-                          <span className="truncate">{file.name}</span>
-                          <button
-                            type="button"
-                            onClick={() => removeScreenshot(index)}
-                            className="flex-shrink-0 text-[var(--color-primary)] font-semibold hover:underline"
-                          >
-                            삭제
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </div>
               </>
             )}
@@ -419,6 +385,7 @@ export default function SupportInquiryForm() {
                 value={formData.name}
                 onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                 autoComplete="name"
+                aria-invalid={!!errors.name}
                 className={inputClass(!!errors.name)}
                 placeholder="이름을 입력해주세요"
               />
@@ -440,6 +407,7 @@ export default function SupportInquiryForm() {
                 value={formData.email}
                 onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                 autoComplete="email"
+                aria-invalid={!!errors.email}
                 className={inputClass(!!errors.email)}
                 placeholder="답변 받을 이메일"
               />
@@ -460,6 +428,7 @@ export default function SupportInquiryForm() {
                 id="inquiry-title"
                 value={formData.title}
                 onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                aria-invalid={!!errors.title}
                 className={inputClass(!!errors.title)}
                 placeholder="문의 제목을 입력해주세요"
               />
@@ -480,11 +449,53 @@ export default function SupportInquiryForm() {
                 value={formData.body}
                 onChange={(e) => setFormData((prev) => ({ ...prev, body: e.target.value }))}
                 rows={5}
+                aria-invalid={!!errors.body}
                 className={`${inputClass(!!errors.body)} resize-y min-h-[140px]`}
                 placeholder="문의하실 내용을 자세히 적어주세요 (최소 10자)"
               />
               {errors.body && (
                 <p className="mt-2 text-sm text-[var(--color-primary)]">{errors.body}</p>
+              )}
+            </div>
+
+
+            <div>
+              <label
+                htmlFor="inquiry-attachment"
+                className="block text-sm font-semibold text-[var(--color-gray-900)] mb-2"
+              >
+                이미지 첨부{' '}
+                <span className="text-[var(--color-gray-500)] font-normal">
+                  (선택, 1장 · 2MB 이하)
+                </span>
+              </label>
+              <input
+                type="file"
+                id="inquiry-attachment"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleAttachmentChange}
+                aria-describedby="inquiry-attachment-help"
+                className="block w-full text-sm text-[var(--color-gray-700)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary-light)] file:text-[var(--color-primary)] hover:file:opacity-90"
+              />
+              <p
+                id="inquiry-attachment-help"
+                className="mt-2 text-xs text-[var(--color-gray-500)] leading-relaxed"
+              >
+                jpg·png·webp·gif 형식. 첨부한 이미지는 문의 답변 목적으로만 쓰이고 관리자만 볼 수
+                있어요.
+              </p>
+              {attachment && (
+                <div className="mt-3 flex items-center justify-between gap-3 text-sm text-[var(--color-gray-700)] bg-[var(--color-gray-100)] rounded-lg px-3 py-2">
+                  <span className="truncate">{attachment.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAttachment(null)}
+                    aria-label={`첨부 ${attachment.name} 삭제`}
+                    className="flex-shrink-0 text-[var(--color-primary)] font-semibold hover:underline"
+                  >
+                    삭제
+                  </button>
+                </div>
               )}
             </div>
 
@@ -513,12 +524,32 @@ export default function SupportInquiryForm() {
               )}
             </div>
 
+
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label htmlFor="inquiry-website">웹사이트 (비워 두세요)</label>
+              <input
+                type="text"
+                id="inquiry-website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
+
+            <TurnstileWidget
+              ref={turnstileRef}
+              siteKey={TURNSTILE_SITE_KEY}
+              action={SUPPORT_UPLOAD_ACTION}
+            />
+
             <button
               type="submit"
               disabled={!canSubmit}
               className="w-full btn-download disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:opacity-50"
             >
-              {isSubmitting ? '보내는 중...' : '문의 보내기'}
+              {isSubmitting ? (attachment ? '첨부 업로드·접수 중...' : '보내는 중...') : '문의 보내기'}
             </button>
           </>
         )}
