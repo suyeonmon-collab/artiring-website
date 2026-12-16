@@ -1,204 +1,148 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { isUrgentInquiry, isValidDetailType } from '@/lib/support/inquiry';
+import { ATTACHMENT_PATH_PATTERN, SUPPORT_UPLOAD_ACTION } from '@/lib/support/attachment';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_TYPES = new Set(['user', 'artist', 'non_user']);
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
-const MAX_SCREENSHOTS = 3;
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_LEN = { name: 100, email: 254, title: 200, body: 5000, short: 200 };
 
-function extensionForMime(mime) {
-  if (mime === 'image/png') return 'png';
-  if (mime === 'image/webp') return 'webp';
-  if (mime === 'image/gif') return 'gif';
-  return 'jpg';
+// Cloudflare 공식 테스트 시크릿(1x…/2x…/3x…)은 hostname·action을 고정값으로 돌려준다.
+const TURNSTILE_TEST_SECRET = /^[123]x0{20,}/;
+
+function json(body, status = 200) {
+  return NextResponse.json(body, { status });
 }
 
-async function parseBody(request) {
-  const contentType = request.headers.get('content-type') || '';
-
-  if (contentType.includes('multipart/form-data')) {
-    const form = await request.formData();
-    const screenshots = form
-      .getAll('screenshots')
-      .filter((item) => item && typeof item === 'object' && 'arrayBuffer' in item);
-
-    return {
-      type: String(form.get('type') || ''),
-      detailType: String(form.get('detailType') || ''),
-      name: String(form.get('name') || ''),
-      email: String(form.get('email') || ''),
-      title: String(form.get('title') || ''),
-      body: String(form.get('body') || ''),
-      screenName: String(form.get('screenName') || ''),
-      artistOrCharacterName: String(form.get('artistOrCharacterName') || ''),
-      organization: String(form.get('organization') || ''),
-      agreedPrivacy: form.get('agreedPrivacy') === 'true' || form.get('agreedPrivacy') === 'on',
-      screenshotFiles: screenshots,
-    };
+function allowedHostnames() {
+  const hosts = new Set(['www.artiring.com', 'artiring.com']);
+  for (const raw of [process.env.NEXT_PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_BASE_URL]) {
+    try {
+      if (raw) hosts.add(new URL(raw).hostname);
+    } catch {
+      /* 잘못된 URL은 무시 */
+    }
   }
+  return hosts;
+}
 
-  const json = await request.json();
-  return {
-    type: String(json.type || ''),
-    detailType: String(json.detailType || ''),
-    name: String(json.name || ''),
-    email: String(json.email || ''),
-    title: String(json.title || ''),
-    body: String(json.body || ''),
-    screenName: String(json.screenName || ''),
-    artistOrCharacterName: String(json.artistOrCharacterName || ''),
-    organization: String(json.organization || ''),
-    agreedPrivacy: Boolean(json.agreedPrivacy),
-    screenshotFiles: [],
-  };
+/** 문의 접수 요청마다 Turnstile 토큰을 서버에서 검증한다 (토큰은 1회용). */
+async function verifyTurnstile(token) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return { ok: false, status: 503 };
+  if (typeof token !== 'string' || !token || token.length > 2048) return { ok: false, status: 400 };
+
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ secret, response: token }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { ok: false, status: 503 };
+
+    const result = await response.json();
+    if (!result.success) return { ok: false, status: 403 };
+    if (!TURNSTILE_TEST_SECRET.test(secret)) {
+      if (result.action !== SUPPORT_UPLOAD_ACTION) return { ok: false, status: 403 };
+      if (!allowedHostnames().has(result.hostname)) return { ok: false, status: 403 };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, status: 503 };
+  }
+}
+
+function str(value, max) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
 export async function POST(request) {
   try {
-    const payload = await parseBody(request);
-
-    if (!payload.agreedPrivacy) {
-      return NextResponse.json(
-        { error: '개인정보 수집에 동의해주세요.' },
-        { status: 400 }
-      );
+    let input;
+    try {
+      input = await request.json();
+    } catch {
+      return json({ error: '요청 형식이 올바르지 않아요.' }, 400);
     }
 
-    if (!ALLOWED_TYPES.has(payload.type)) {
-      return NextResponse.json(
-        { error: '문의 유형을 선택해주세요.' },
-        { status: 400 }
-      );
+    // 봇이 채우는 숨김 필드: 성공처럼 응답하되 저장하지 않는다.
+    if (typeof input.website === 'string' && input.website.trim()) {
+      return json({ success: true, isUrgent: false });
     }
 
-    if (!isValidDetailType(payload.type, payload.detailType)) {
-      return NextResponse.json(
-        { error: '문의 세부 유형을 선택해주세요.' },
-        { status: 400 }
-      );
-    }
+    const type = str(input.type, 20);
+    const detailType = str(input.detailType, 50);
+    const name = str(input.name, MAX_LEN.name);
+    const email = str(input.email, MAX_LEN.email);
+    const title = str(input.title, MAX_LEN.title);
+    const body = str(input.body, MAX_LEN.body);
+    const attachmentPath =
+      typeof input.attachmentPath === 'string' ? input.attachmentPath.trim() : '';
 
-    const name = payload.name.trim();
-    if (!name) {
-      return NextResponse.json({ error: '이름을 입력해주세요.' }, { status: 400 });
+    if (input.agreedPrivacy !== true) {
+      return json({ error: '개인정보 수집에 동의해주세요.' }, 400);
     }
-
-    const email = payload.email.trim();
+    if (!ALLOWED_TYPES.has(type)) {
+      return json({ error: '문의 유형을 선택해주세요.' }, 400);
+    }
+    if (!isValidDetailType(type, detailType)) {
+      return json({ error: '문의 세부 유형을 선택해주세요.' }, 400);
+    }
+    if (!name) return json({ error: '이름을 입력해주세요.' }, 400);
     if (!email || !EMAIL_REGEX.test(email)) {
-      return NextResponse.json(
-        { error: '올바른 이메일을 입력해주세요.' },
-        { status: 400 }
-      );
+      return json({ error: '올바른 이메일을 입력해주세요.' }, 400);
     }
-
-    const title = payload.title.trim();
-    if (!title) {
-      return NextResponse.json({ error: '문의 제목을 입력해주세요.' }, { status: 400 });
-    }
-
-    const body = payload.body.trim();
+    if (!title) return json({ error: '문의 제목을 입력해주세요.' }, 400);
     if (body.length < 10) {
-      return NextResponse.json(
-        { error: '문의 내용은 10자 이상 입력해주세요.' },
-        { status: 400 }
-      );
+      return json({ error: '문의 내용은 10자 이상 입력해주세요.' }, 400);
+    }
+    if (attachmentPath && !ATTACHMENT_PATH_PATTERN.test(attachmentPath)) {
+      return json({ error: '첨부 파일 정보가 올바르지 않아요.' }, 400);
     }
 
-    if (payload.screenshotFiles.length > MAX_SCREENSHOTS) {
-      return NextResponse.json(
-        { error: '스크린샷은 최대 3장까지 첨부할 수 있어요.' },
-        { status: 400 }
-      );
+    const verification = await verifyTurnstile(input.turnstileToken);
+    if (!verification.ok) {
+      const message =
+        verification.status === 503
+          ? '문의 접수를 잠시 사용할 수 없어요. 잠시 후 다시 시도하거나 이메일로 문의해 주세요.'
+          : '스팸 방지 확인에 실패했어요. 페이지를 새로고침한 뒤 다시 시도해 주세요.';
+      return json({ error: message }, verification.status);
     }
 
-    const supabase = createServerSupabaseClient();
-    const screenshotUrls = [];
-
-    for (const file of payload.screenshotFiles) {
-      const mime = file.type || '';
-      if (!ALLOWED_MIME.has(mime)) {
-        return NextResponse.json(
-          { error: '이미지만 첨부할 수 있어요. (jpg, png, webp, gif)' },
-          { status: 400 }
-        );
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        return NextResponse.json(
-          { error: '스크린샷은 장당 2MB 이하로 첨부해주세요.' },
-          { status: 400 }
-        );
-      }
-
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const path = `${payload.type}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensionForMime(mime)}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('website-support-inquiries')
-        .upload(path, buffer, {
-          contentType: mime,
-          upsert: false,
-        });
-
-      if (uploadError) {
-        console.error('[support-inquiry] upload failed:', uploadError);
-        return NextResponse.json(
-          { error: '스크린샷 업로드에 실패했어요. 잠시 후 다시 시도해주세요.' },
-          { status: 500 }
-        );
-      }
-
-      const { data: publicData } = supabase.storage
-        .from('website-support-inquiries')
-        .getPublicUrl(path);
-
-      if (publicData?.publicUrl) {
-        screenshotUrls.push(publicData.publicUrl);
-      }
-    }
-
-    const isUrgent = isUrgentInquiry(payload.type, payload.detailType);
+    const isUrgent = isUrgentInquiry(type, detailType);
 
     const row = {
-      type: payload.type,
-      detail_type: payload.detailType,
+      type,
+      detail_type: detailType,
       is_urgent: isUrgent,
       name,
       email,
       title,
       body,
-      screen_name:
-        payload.type === 'user' ? payload.screenName.trim() || null : null,
+      screen_name: type === 'user' ? str(input.screenName, MAX_LEN.short) || null : null,
       artist_or_character_name:
-        payload.type === 'artist'
-          ? payload.artistOrCharacterName.trim() || null
-          : null,
-      organization:
-        payload.type === 'non_user' ? payload.organization.trim() || null : null,
-      screenshot_urls: payload.type === 'user' ? screenshotUrls : [],
+        type === 'artist' ? str(input.artistOrCharacterName, MAX_LEN.short) || null : null,
+      organization: type === 'non_user' ? str(input.organization, MAX_LEN.short) || null : null,
+      // private 버킷의 path만 저장한다. 관리자 화면이 서명 URL로 조회한다.
+      screenshot_urls: attachmentPath ? [attachmentPath] : [],
       agreed_privacy: true,
     };
 
+    const supabase = createServerSupabaseClient();
     const { error: insertError } = await supabase.from('support_inquiries').insert(row);
 
     if (insertError) {
       console.error('[support-inquiry] insert failed:', insertError);
-      return NextResponse.json(
-        { error: '문의 접수에 실패했어요. 잠시 후 다시 시도해주세요.' },
-        { status: 500 }
-      );
+      return json({ error: '문의 접수에 실패했어요. 잠시 후 다시 시도해주세요.' }, 500);
     }
 
-    return NextResponse.json({ success: true, isUrgent });
+    return json({ success: true, isUrgent });
   } catch (error) {
     console.error('[support-inquiry] unexpected error:', error);
-    return NextResponse.json(
-      { error: '서버 오류가 발생했어요. 잠시 후 다시 시도해주세요.' },
-      { status: 500 }
-    );
+    return json({ error: '서버 오류가 발생했어요. 잠시 후 다시 시도해주세요.' }, 500);
   }
 }
