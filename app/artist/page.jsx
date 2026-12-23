@@ -133,30 +133,66 @@ const BENEFITS = [
   },
 ];
 
-const SPOT_FEATURES = [
+const COMPARE = [
   {
-    title: '행사 목록',
-    desc: '페어·팝업·전시 일정을 업로드해요.',
-    note: '카드를 모은 사람이, 다음 일정까지 따라와요',
-    src: '/images/screenshots/spot-events.png',
+    title: '방문객 규모',
+    desc: '지난 행사 뒤 공개된 방문객 수를 순위로 모았어요. 출처도 함께 보여요.',
+    src: '/images/screenshots/fair-ranking.jpg',
   },
   {
-    title: '구매 예약',
-    desc: '접수만 받아요. 결제는 작가가 직접 처리하고, 수수료는 없어요.',
-    note: '찾아온 김에, 그 자리에서 바로 다음 만남을 예약해요',
-    src: '/images/screenshots/spot-reserve.png',
+    title: '신청 혜택',
+    desc: '얼리·다중신청·첫 참가 할인을 마감 D-day와 함께 모아 봐요.',
+    src: '/images/screenshots/fair-benefits.jpg',
   },
   {
-    title: '쿠폰',
-    desc: '내 스팟에서만 쓸 수 있는 쿠폰을 발급해요. 아티링이 발행하는 쿠폰은 없어요.',
-    note: '다시 찾아올 이유가 하나 더 생겨요',
-    src: '/images/screenshots/spot-coupon.png',
+    title: '부스 규격·가격',
+    desc: '신청 기간, 모집 상태, 규격별 가격을 보고 신청 페이지로 바로 넘어가요.',
+    src: '/images/screenshots/fair-booth-price.jpg',
+  },
+];
+
+const FAIR_FLOW = [
+  {
+    phase: '준비',
+    title: '내 일정에 행사 추가',
+    desc: '행사를 고르면 기간과 장소가 자동으로 들어와요. 부스번호는 나중에 적어도 돼요.',
+    src: '/images/screenshots/flow-schedule.jpg',
   },
   {
-    title: '이벤트',
-    desc: '기간 한정 이벤트를 작가가 직접 개설해요.',
-    note: '오늘만 여는 이벤트로, 카드가 특별해져요',
-    src: '/images/screenshots/spot-event.png',
+    phase: '준비',
+    title: '내 행사 한곳에서',
+    desc: '디데이, 부스번호, 이 행사에 올린 구매예약·쿠폰·이벤트를 모아 봐요.',
+    src: '/images/screenshots/flow-my-fair.jpg',
+  },
+  {
+    phase: '홍보',
+    title: '내 스팟에 안내',
+    desc: '참여 예정 행사와 부스번호가 보이고, 공지를 바로 고칠 수 있어요.',
+    src: '/images/screenshots/flow-spot.jpg',
+  },
+  {
+    phase: '홍보',
+    title: '구매예약·쿠폰·이벤트',
+    desc: '행사에 연결해서 올려요. 결제는 작가가 직접 받고 수수료는 없어요.',
+    src: '/images/screenshots/flow-coupon.jpg',
+  },
+  {
+    phase: '홍보',
+    title: '피드에 소식 올리기',
+    desc: '신상품과 부스 위치를 사진과 함께 알려요.',
+    src: '/images/screenshots/flow-feed.jpg',
+  },
+  {
+    phase: '챙기기',
+    title: '행사별 To-Do',
+    desc: '발주부터 정산까지 체크해요. 행사 며칠 전으로 정하면 일정에도 표시돼요.',
+    src: '/images/screenshots/flow-todo.jpg',
+  },
+  {
+    phase: '행사 당일',
+    title: '예약 수령 처리',
+    desc: '닉네임이나 예약번호로 찾아 수령완료를 누르고, 쿠폰 사용도 처리해요.',
+    src: '/images/screenshots/flow-onsite.jpg',
   },
 ];
 
@@ -206,6 +242,9 @@ export default function ArtistPage() {
               </a>
               <a href="#how" className="mm-btn">
                 어떻게 함께하나요
+              </a>
+              <a href="#fair-compare" className="mm-btn">
+                페어 비교 보기
               </a>
             </div>
           </MotionWrapper>
@@ -341,32 +380,58 @@ export default function ArtistPage() {
         </div>
       </section>
 
-      {/* 6. 스팟 기능 상세 */}
-      <section className="mm-box mm-box--blue">
+      {/* 6. 페어 비교 */}
+      <section className="mm-box mm-box--blue" id="fair-compare">
+        <div className="mm-wrap">
+          <MotionWrapper className="mm-sec-head" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <p className="mm-hand">어느 페어에 나갈지 고민될 때</p>
+            <h2 className="mm-sec-title">페어 정보를 한눈에 비교해요</h2>
+            <p className="mm-sec-lead">방문객 규모, 신청 혜택, 부스 가격을 공식홈을 돌아다니지 않고 견줘 봐요.</p>
+          </MotionWrapper>
+          <div className="mm-phones mm-phones--3">
+            {COMPARE.map((item) => (
+              <div key={item.title}>
+                <div className="mm-phone">
+                  <Image src={item.src} alt={`${item.title} 화면`} fill sizes="(min-width: 1024px) 24vw, 250px" />
+                </div>
+                <p className="mm-phone-cap">
+                  <b>{item.title}</b>
+                  <small>{item.desc}</small>
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mm-note">가격과 조건은 바뀔 수 있어요. 신청 전에 주최 측 공식 페이지에서 확인해 주세요.</p>
+        </div>
+      </section>
+
+      {/* 7. 준비부터 행사 당일까지 */}
+      <section className="mm-section" id="fair-flow">
         <div className="mm-wrap">
           <MotionWrapper className="mm-sec-head" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <p className="mm-hand">작업실 · 판매처 · 페어 부스</p>
-            <h2 className="mm-sec-title">스팟으로 등록하면</h2>
-            <p className="mm-sec-lead">작업실·판매처·페어 부스를 스팟으로 두고, 아래를 직접 운영할 수 있어요.</p>
+            <h2 className="mm-sec-title">페어 준비부터 당일까지, 이렇게 써요</h2>
+            <p className="mm-sec-lead">행사를 고르고, 알리고, 챙기고, 현장에서 처리하는 흐름이에요.</p>
           </MotionWrapper>
           <div className="mm-phones">
-            {SPOT_FEATURES.map((item) => (
+            {FAIR_FLOW.map((item, i) => (
               <div key={item.title}>
                 <div className="mm-phone">
                   <Image src={item.src} alt={`${item.title} 화면`} fill sizes="(min-width: 1024px) 22vw, 250px" />
                 </div>
                 <p className="mm-phone-cap">
+                  <span className="mm-step-tag">{i + 1}</span>
                   <b>{item.title}</b>
-                  <small>{item.desc}</small>
-                  <small>{item.note}</small>
+                  <small>{item.phase} · {item.desc}</small>
                 </p>
               </div>
             ))}
           </div>
+          <p className="mm-note">화면은 예시 데이터로 만든 베타 화면이에요.</p>
         </div>
       </section>
 
-      {/* 7. 참여 일정 */}
+      {/* 8. 참여 일정 */}
       <section className="mm-section">
         <div className="mm-wrap">
           <MotionWrapper className="mm-sec-head" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
@@ -387,7 +452,7 @@ export default function ArtistPage() {
         </div>
       </section>
 
-      {/* 8. 솔직하게 말씀드려요 + FAQ */}
+      {/* 9. 솔직하게 말씀드려요 + FAQ */}
       <section className="mm-box">
         <div className="mm-wrap mm-narrow">
           <div className="mm-sec-head">
@@ -414,7 +479,7 @@ export default function ArtistPage() {
         </div>
       </section>
 
-      {/* 9. 신청 폼 */}
+      {/* 10. 신청 폼 */}
       <section id="apply" className="mm-section" style={{ scrollMarginTop: '84px' }}>
         <div className="mm-wrap">
           <div className="mm-sec-head mm-sec-head--center">
