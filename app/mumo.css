@@ -498,6 +498,7 @@ body:has(.mm-page--home) .mm-foot{padding-bottom:calc(var(--mm-space-4xl) + 40px
 .mm-phones{display:flex;gap:var(--mm-space-lg);overflow-x:auto;scroll-snap-type:x mandatory;padding:var(--mm-space-md) var(--mm-gutter) var(--mm-space-lg);margin-inline:calc(-1 * var(--mm-gutter));scrollbar-width:thin}
 .mm-phones > *{flex:0 0 min(64vw,250px);scroll-snap-align:center}
 @media (min-width:64rem){.mm-phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}}
+@media (min-width:64rem){.mm-phones--3{grid-template-columns:repeat(3,minmax(0,17rem));justify-content:center}}
 .mm-phone{position:relative;aspect-ratio:9/19;border:var(--mm-rule-ink);border-radius:28px;overflow:hidden;background:var(--mm-color-surface);box-shadow:var(--mm-shadow-hard-lg)}
 .mm-phone img{object-fit:cover;object-position:top}
 .mm-phone--contain img{object-fit:contain}
