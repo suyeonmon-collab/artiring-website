@@ -4,7 +4,7 @@ export default function ProductMap() {
       <div className="mm-wrap mm-product__grid">
         <div>
           <div className="mm-sec-head">
-            <h2 className="mm-sec-title mm-reveal" id="pd-title">지도에서 고르고, 가서 만나요</h2>
+            <h2 className="mm-sec-title mm-reveal" id="pd-title">정식 출시에서는 지도에서 고르고, 가서 만나요</h2>
             <p className="mm-sec-lead mm-reveal">어디에 어떤 카드가 있는지는 지도에서 미리 볼 수 있어요. 받는 건 그 자리에 갔을 때만이에요.</p>
           </div>
           <ul className="mm-feat-list">
@@ -34,7 +34,7 @@ export default function ProductMap() {
           </svg>
           <svg className="mm-bigmap__route" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M250 200 C 220 170, 160 150, 120 175" fill="none" stroke="var(--mm-color-red)" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 12"/></svg>
           <span className="mm-bigmap__chip">아산 도감 <em>4/10</em></span>
-          <span className="mm-example-tag">예시 화면</span>
+          <span className="mm-example-tag">예시 화면 · 정식 출시 디자인은 달라질 수 있어요</span>
           <span className="mm-map-pin mm-map-pin--a mm-bm-pin" style={{ left: '16%', top: '30%' }}>A</span>
           <span className="mm-map-pin mm-map-pin--ss mm-bm-pin" style={{ left: '24%', top: '44%' }}>SS</span>
           <span className="mm-map-pin mm-map-pin--s mm-bm-pin" style={{ left: '70%', top: '24%' }}>S</span>

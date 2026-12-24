@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Hero from '@/components/home/mumo/Hero';
+import BetaSplit from '@/components/home/mumo/BetaSplit';
+import BetaFaq from '@/components/home/mumo/BetaFaq';
 import Statement from '@/components/home/mumo/Statement';
 import Steps from '@/components/home/mumo/Steps';
 import ProductMap from '@/components/home/mumo/ProductMap';
@@ -92,6 +94,7 @@ export default function LandingPage() {
   return (
     <div className="mm-page mm-page--home" ref={rootRef}>
       <Hero />
+      <BetaSplit />
       <Statement />
       <Steps />
       <ProductMap />
@@ -100,6 +103,7 @@ export default function LandingPage() {
       <Friends />
       <Maker />
       <Proof />
+      <BetaFaq />
       <FinalCta />
       <Dock />
     </div>

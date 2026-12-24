@@ -9,14 +9,14 @@ export const metadata = {
     absolute: '뮤모 베타 작가 모집 | 아티링',
   },
   description:
-    '1월 베타-아트 출시. 지금 합류하는 작가님께 정식 출시 때 오픈 기념 메인 노출과 SS등급 우선 배정을 드려요. 전국 어디서나, 선별 없이 신청할 수 있어요.',
+    '1월 베타 아트 출시. 지금 합류하는 작가님께 정식 출시 때 오픈 기념 메인 노출과 SS등급 우선 배정을 드려요. 전국 어디서나, 선별 없이 신청할 수 있어요.',
   alternates: {
     canonical: 'https://www.artiring.com/artist',
   },
   openGraph: {
     title: '뮤모 베타, 첫 작가님을 찾아요',
     description:
-      '1월 베타-아트 출시. 지금 합류하는 작가님께 정식 출시 때 오픈 기념 메인 노출과 SS등급 우선 배정을 드려요. 전국 어디서나, 선별 없이 신청할 수 있어요.',
+      '1월 베타 아트 출시. 지금 합류하는 작가님께 정식 출시 때 오픈 기념 메인 노출과 SS등급 우선 배정을 드려요. 전국 어디서나, 선별 없이 신청할 수 있어요.',
     url: 'https://www.artiring.com/artist',
     images: [
       {
@@ -31,7 +31,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: '뮤모 베타, 첫 작가님을 찾아요',
     description:
-      '1월 베타-아트 출시. 지금 합류하는 작가님께 정식 출시 때 오픈 기념 메인 노출과 SS등급 우선 배정을 드려요. 전국 어디서나, 선별 없이 신청할 수 있어요.',
+      '1월 베타 아트 출시. 지금 합류하는 작가님께 정식 출시 때 오픈 기념 메인 노출과 SS등급 우선 배정을 드려요. 전국 어디서나, 선별 없이 신청할 수 있어요.',
   },
 };
 
@@ -57,7 +57,7 @@ const BETA_TIMELINE = [
   {
     step: '02',
     title: '베타 전달',
-    desc: '1월 베타-아트 출시와 함께 참여 안내를 이메일로 보내드려요',
+    desc: '1월 베타 아트 출시와 함께 참여 안내를 이메일로 보내드려요',
   },
   {
     step: '03',
@@ -146,7 +146,7 @@ export default function ArtistPage() {
               뮤모 베타, <span className="mm-nw">첫 작가님을</span> <span className="mm-mark-red">찾아요</span>
             </h1>
             <p className="mm-sub-hero__lead">그림은 계속 쌓이는데, 찾아오는 사람은 그대로인가요?</p>
-            <p className="mm-sub-hero__lead">1월 베타-아트 출시부터 함께할 작가님께만 드리는 혜택이 있어요.</p>
+            <p className="mm-sub-hero__lead">1월 베타 아트 출시부터 함께할 작가님께만 드리는 혜택이 있어요.</p>
             <div className="mm-badges">
               <span className="mm-badge">오픈 기념 메인 노출</span>
               <span className="mm-badge mm-badge--red">정식 출시 때 SS등급 우선 배정</span>

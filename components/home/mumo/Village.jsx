@@ -13,6 +13,7 @@ export default function Village() {
       <div className="mm-wrap vl-grid">
         <div>
           <div className="mm-sec-head">
+            <p className="mm-reveal"><span className="mm-example-tag">정식 출시에서</span></p>
             <p className="mm-hand mm-reveal">앱 안의 또 다른 세계</p>
             <h2 className="mm-sec-title mm-reveal" id="vl-title">카드를 모으면 뮤뮤월드가 자라요</h2>
             <p className="mm-sec-lead mm-reveal">발길이 끊긴 곳엔 무관심의 안개가 껴요. 그 안개 속에서 길을 잃은 냥령들이 여행자를 반기려고 &lsquo;쉬어가는 마을&rsquo;을 차렸어요. 여행에서 모은 카드와 다녀온 기록이 쌓일수록 마을은 자라고 안개는 걷혀요.</p>

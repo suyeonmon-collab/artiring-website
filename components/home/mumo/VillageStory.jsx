@@ -46,6 +46,7 @@ export default function VillageStory() {
       <section className="mm-box mm-box--sun" id="village-world" aria-labelledby="vw-title">
         <div className="mm-wrap">
           <div className="mm-sec-head mm-sec-head--center">
+            <p className="mm-reveal"><span className="mm-example-tag">정식 출시에서</span></p>
             <p className="mm-hand mm-reveal">안개 속의 마을</p>
             <h2 className="mm-sec-title mm-reveal" id="vw-title">뮤뮤월드는 어떤 곳이에요?</h2>
             <p className="mm-sec-lead mm-reveal">다섯 가지만 알면 마을 이야기가 술술 읽혀요.</p>

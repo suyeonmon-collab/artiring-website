@@ -89,7 +89,7 @@ export default function Header() {
           </Link>
         ))}
         <Link className="mm-nav__pill mm-nav__pill--red" href={PREREGISTER_HREF}>
-          사전등록
+          베타 아트 신청
         </Link>
       </div>
 
@@ -124,7 +124,7 @@ export default function Header() {
           </ul>
           <div className="mm-menu__cta">
             <Link className="mm-btn mm-btn--red" href={PREREGISTER_HREF} onClick={() => setMenuOpen(false)}>
-              출시 알림 받기
+              베타 아트 신청하기
             </Link>
           </div>
         </div>

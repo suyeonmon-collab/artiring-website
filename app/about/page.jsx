@@ -12,18 +12,18 @@ export const metadata = {
 const creatorFlow = [
   {
     step: '01',
-    title: '캐릭터 등록 신청',
-    desc: '내가 그린 캐릭터와 이야기를 신청해요. 포트폴리오와 캐릭터 소개를 남겨주시면 돼요.',
+    title: '캐릭터·작품 등록 신청',
+    desc: '내가 그린 캐릭터와 작품 이야기를 신청해요. 포트폴리오와 캐릭터 소개를 남겨주시면 돼요.',
   },
   {
     step: '02',
-    title: '선정 & 스팟 지정',
-    desc: '선정되면 개별 연락드려요. 카드를 받을 스팟을 작가님이 직접 정해요.',
+    title: '선정 & 베타 아트 소개',
+    desc: '선정되면 개별 연락드려요. 베타 아트에서 작가와 작품을 소개할 방식을 함께 정해요.',
   },
   {
     step: '03',
-    title: '수집 & 노출',
-    desc: '유저가 스팟을 방문·수집하면 도감에 쌓이고, 카드 뒷면 서명과 작가 소개로 이어져요.',
+    title: '정식 출시 & 카드 스팟',
+    desc: '정식 출시에서는 카드를 받을 스팟을 작가님이 직접 정해요. 유저가 방문·수집하면 도감에 쌓이고, 카드 뒷면 서명과 작가 소개로 이어져요.',
   },
 ];
 
@@ -131,7 +131,7 @@ export default function AboutPage() {
             <p className="mm-hand">작가님께</p>
             <h2 className="mm-sec-title">작가로 함께하는 방법</h2>
             <p className="mm-sec-lead">
-              캐릭터 하나가 새로운 여행지의 주인공이 되는 과정이에요. 복잡한 계약서보다, 흐름을 따라오시면 됩니다.
+              베타 아트에서 작품을 먼저 소개하고, 정식 출시에서는 여행지 카드로 이어지는 과정이에요.
             </p>
           </MotionWrapper>
           <ol className="mm-grid mm-grid--3" style={{ listStyle: 'none', padding: 0 }}>

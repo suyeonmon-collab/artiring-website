@@ -4,17 +4,17 @@ export default function Hero() {
   return (
     <section className="mm-hero" id="app" aria-labelledby="hero-title">
       <div className="mm-wrap">
-        <p className="mm-hand mm-hero__kicker">뮤모를 소개해요</p>
-        <h1 className="mm-display mm-hero__title" id="hero-title"><span className="mm-nw">가야만</span> <span className="mm-nw">만날 수 <span className="mm-mark-red">있어요</span></span></h1>
-        <p className="mm-hero__lead">여행지 곳곳에 작가의 캐릭터 카드가 숨어 있어요. 그 장소에 직접 가서 GPS로 인증하면 카드가 내 도감에 들어와요.</p>
+        <p className="mm-hand mm-hero__kicker">뮤모 베타 아트</p>
+        <h1 className="mm-display mm-hero__title" id="hero-title"><span className="mm-nw">일러스트 작가와</span> <span className="mm-nw">작품을 먼저</span> <span className="mm-nw mm-mark-red">만나요</span></h1>
+        <p className="mm-hero__lead">뮤모는 작가와 작품을 만나는 앱이에요. 2027년 1월, 아트만 먼저 담은 베타 모드를 엽니다. 여행지에서 카드를 모으는 수집 기능은 정식 출시에서 열려요.</p>
         <div className="mm-hero__cta">
           <Link className="mm-btn mm-btn--red" href="/structure#preregister">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            출시 알림 받기
+            베타 아트 신청하기
           </Link>
-          <a className="mm-btn" href="#artists">작가로 참여하기</a>
+          <Link className="mm-btn" href="/artist">작가로 함께하기</Link>
         </div>
-        <p className="mm-hero__status"><b>지금은 만드는 중이에요.</b> 출시 전 사전등록을 받고 있어요.</p>
+        <p className="mm-hero__status"><b>지금은 베타 아트 오픈을 준비 중이에요.</b> 신청하시면 오픈 소식을 가장 먼저 알려 드릴게요.</p>
       </div>
 
       <div className="mm-stage" aria-label="뮤모 앱 예시 화면 세 장: 지도, 카드 수집, 도감">
