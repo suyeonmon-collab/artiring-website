@@ -3,13 +3,13 @@ const OFFICIAL = ['여행지 GPS 인증', '작가 캐릭터 카드 수집', '지
 
 export default function BetaSplit() {
   return (
-    <section className="mm-section" id="beta-art" aria-labelledby="bs-title">
+    <section className="mm-panel mm-statement" id="beta-art" aria-labelledby="bs-title">
       <div className="mm-wrap">
         <div className="mm-sec-head mm-sec-head--center">
           <p className="mm-hand mm-reveal">먼저 여는 것, 나중에 여는 것</p>
-          <h2 className="mm-sec-title mm-reveal" id="bs-title">베타 아트에서는 작품부터 만나요</h2>
+          <h2 className="mm-sec-title mm-reveal" id="bs-title"><span className="mm-nw">베타 아트에서는</span> <span className="mm-nw">작품부터 만나요</span></h2>
         </div>
-        <div className="mm-grid mm-grid--2">
+        <div className="mm-grid mm-grid--2" style={{ textAlign: 'left' }}>
           {[['베타 아트에서 먼저', BETA_ART], ['정식 출시에서', OFFICIAL]].map(([title, items]) => (
             <div key={title} className="mm-card mm-card--lg mm-reveal">
               <h3 className="mm-card__title mm-card__title--big">{title}</h3>

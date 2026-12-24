@@ -231,6 +231,7 @@ body:has(.mm-page){background:var(--mm-color-sun)}
 /* ---------- 6. Statement panel (Maggie: 아래가 둥근 패널 + 큰 글자 사이 사진 칩) ---------- */
 .mm-panel{position:relative;margin-inline:var(--mm-panel-inset);border-radius:0 0 var(--mm-radius-panel) var(--mm-radius-panel)}
 .mm-statement{background:var(--mm-color-paper);margin-top:calc(-1 * clamp(140px, 16vw, 230px));padding:calc(clamp(140px, 16vw, 230px) + var(--mm-section-y)) 0 var(--mm-section-y);text-align:center;z-index:1;border-radius:0 0 var(--mm-radius-panel) var(--mm-radius-panel)}
+.mm-statement--plain{margin-top:var(--mm-panel-inset);padding-top:var(--mm-section-y);border-radius:var(--mm-radius-panel)}
 .mm-statement__lines{font-size:var(--mm-text-display);max-width:16ch;margin-inline:auto}
 .mm-chip{display:inline-block;vertical-align:-0.08em;height:0.82em;aspect-ratio:105/65;border-radius:var(--mm-radius-chip);border:2px solid var(--mm-color-ink);background:var(--img) center/cover;margin:0 0.08em}
 .mm-chip--tall{aspect-ratio:65/90}
