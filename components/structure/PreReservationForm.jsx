@@ -261,7 +261,7 @@ export default function PreReservationForm() {
               </span>
               <span className="text-[var(--color-primary)]"> (필수)</span>
               <br />
-              수집 항목: 이름·연락처(선택 시 이메일) / 목적: 사전예약 출시 알림 발송 /
+              수집 항목: 이름·연락처(선택 시 이메일) / 목적: 베타 아트 오픈 및 정식 출시 알림 발송 /
               보관기간: 출시 후 3개월 또는 회원 전환 시까지
             </span>
           </label>
@@ -272,7 +272,7 @@ export default function PreReservationForm() {
           disabled={!canSubmit}
           className="w-full btn-download disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:opacity-50"
         >
-          {isSubmitting ? '신청 중...' : '사전예약 신청하기'}
+          {isSubmitting ? '신청 중...' : '베타 아트 신청하기'}
         </button>
       </form>
     </>

@@ -21,10 +21,10 @@ const handFont = localFont({
 
 export const metadata = {
   title: {
-    default: '아티링',
+    default: '아티링 | 일러스트 작가와 작품을 만나는 뮤모',
     template: '%s | 아티링',
   },
-  description: '가야만 만날 수 있는 캐릭터를 모으는 GPS 기반 여행 앱. 방문하고, 인증하고, 수집하고, 도감을 채워보세요.',
+  description: '뮤모는 일러스트 작가와 작품을 만나는 앱입니다. 2027년 1월 베타 아트를 먼저 열고, 여행지 카드 수집은 정식 출시에서 열립니다.',
   keywords: ['뮤모', '여행앱', '캐릭터 수집', 'GPS', '아티링', 'ARTIRING'],
   authors: [{ name: 'ARTIRING' }],
   creator: 'ARTIRING',
@@ -39,8 +39,8 @@ export const metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: '아티링',
-    description: '이번 여행, 사진 너머의 추억을 캐릭터로 남겨보세요.',
+    title: '아티링 | 일러스트 작가와 작품을 만나는 뮤모',
+    description: '뮤모는 일러스트 작가와 작품을 만나는 앱입니다. 2027년 1월 베타 아트를 먼저 열고, 여행지 카드 수집은 정식 출시에서 열립니다.',
     url: '/',
     siteName: 'ARTIRING',
     locale: 'ko_KR',

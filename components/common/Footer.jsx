@@ -5,7 +5,7 @@ const footerLinks = [
   { name: '소개', href: '/about' },
   { name: '뮤모 앱', href: '/#app' },
   { name: '작가로 참여', href: '/artist' },
-  { name: '사전등록', href: '/structure#preregister' },
+  { name: '베타 아트 신청', href: '/structure#preregister' },
   { name: '고객센터', href: '/support' },
 ];
 
@@ -23,7 +23,7 @@ export default function Footer() {
     <div className="mm-foot-outer">
       <footer className="mm-foot">
         <div className="mm-wrap">
-          <p className="mm-foot__statement">여행할수록 채워지는 도감, 뮤모.</p>
+          <p className="mm-foot__statement">작가와 작품을 만나는 앱, 뮤모.</p>
 
           <div className="mm-foot__grid">
             <div className="mm-foot__brand">

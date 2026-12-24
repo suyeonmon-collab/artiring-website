@@ -3,6 +3,7 @@ export default function Friends() {
     <section className="mm-friends" id="friends" aria-labelledby="fr-title">
       <div className="mm-wrap">
         <div className="mm-sec-head mm-sec-head--center">
+          <p className="mm-reveal"><span className="mm-example-tag">정식 출시에서</span></p>
           <p className="mm-hand mm-reveal">만나러 가요</p>
           <h2 className="mm-sec-title mm-reveal" id="fr-title">뮤모 친구들</h2>
           <p className="mm-sec-lead mm-reveal">장소마다 다른 친구가 기다려요. 금색 테두리는 그 지역에서만 나오는 한정 카드예요.</p>
